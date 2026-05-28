@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>🌟 尹郡珩今日小任务</title>
+<style>
+  /* ===== Reset & Base ===== */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 16px; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #0f0f1a;
+    color: #eee;
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-image:
+      radial-gradient(ellipse at 20% 50%, rgba(0,81,186,0.08) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 50%, rgba(192,30,58,0.08) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 0%, rgba(0,158,96,0.05) 0%, transparent 50%);
+  }
+
+  /* ===== Scrollbar ===== */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 4px; }
+
+  /* ===== App Container ===== */
+  .app {
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 16px 16px 40px;
+  }
+
+  /* ===== Header ===== */
+  .header {
+    text-align: center;
+    padding: 20px 0 16px;
+    position: relative;
+  }
+
+  /* -- Cube Logo Animation -- */
+  .cube-logo {
+    width: 56px; height: 56px;
+    margin: 0 auto 8px;
+    perspective: 400px;
+    cursor: pointer;
+  }
+  .cube-logo-inner {
+    width: 100%; height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    animation: cubeSpin 6s ease-in-out infinite;
+  }
+  .cube-logo-inner.manual-spin {
+    animation: cubeSpinOnce 0.8s ease-in-out forwards;
+  }
+  @keyframes cubeSpin {
+    0%, 20% { transform: rotateX(-20deg) rotateY(0deg); }
+    40%, 60% { transform: rotateX(-20deg) rotateY(180deg); }
+    80%, 100% { transform: rotateX(-20deg) rotateY(360deg); }
+  }
+  @keyframes cubeSpinOnce {
+    0% { transform: rotateX(-20deg) rotateY(0deg); }
+    100% { transform: rotateX(-20deg) rotateY(360deg); }
+  }
+  .cube-face {
+    position: absolute;
+    width: 56px; height: 56px;
+    border: 2px solid rgba(255,255,255,0.15);
+    border-radius: 6px;
+    display: flex;
+    flex-wrap: wrap;
+    padding: 4px;
+    gap: 3px;
+    backface-visibility: hidden;
+  }
+  .cube-face .dot {
+    width: calc(33.33% - 2px);
+    height: calc(33.33% - 2px);
+    border-radius: 2px;
+  }
+  .cube-face-front  { transform: translateZ(28px); background: rgba(255,255,255,0.06); }
+  .cube-face-front .dot  { background: #009E60; }
+  .cube-face-back   { transform: rotateY(180deg) translateZ(28px); background: rgba(255,255,255,0.06); }
+  .cube-face-back .dot   { background: #0051BA; }
+  .cube-face-right  { transform: rotateY(90deg) translateZ(28px); background: rgba(255,255,255,0.06); }
+  .cube-face-right .dot  { background: #C41E3A; }
+  .cube-face-left   { transform: rotateY(-90deg) translateZ(28px); background: rgba(255,255,255,0.06); }
+  .cube-face-left .dot   { background: #FF5800; }
+  .cube-face-top    { transform: rotateX(90deg) translateZ(28px); background: rgba(255,255,255,0.06); }
+  .cube-face-top .dot    { background: #FFFFFF; }
+  .cube-face-bottom { transform: rotateX(-90deg) translateZ(28px); background: rgba(255,255,255,0.06); }
+  .cube-face-bottom .dot { background: #FFD500; }
+
+  .header h1 {
+    font-size: 1.8rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #FFD500, #FF5800, #C41E3A, #0051BA, #009E60);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: 1px;
+  }
+  .header .subtitle {
+    font-size: 0.8rem;
+    color: rgba(255,255,255,0.4);
+    margin-top: 2px;
+  }
+  .header .date-display {
+    font-size: 0.85rem;
+    color: rgba(255,255,255,0.5);
+    margin-top: 4px;
+  }
+
+  /* ===== Points Bar ===== */
+  .points-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px;
+    padding: 10px 18px;
+    margin: 8px 0 16px;
+    backdrop-filter: blur(10px);
+  }
+  .points-display {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .points-display .star {
+    font-size: 1.5rem;
+    line-height: 1;
+  }
+  .points-display .score {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #FFD500;
+    min-width: 50px;
+  }
+  .points-display .score.animate {
+    animation: scorePop 0.4s ease-out;
+  }
+  @keyframes scorePop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.4); color: #FF5800; }
+    100% { transform: scale(1); }
+  }
+  .level-display {
+    text-align: right;
+  }
+  .level-display .level-name {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #fff;
+  }
+  .level-display .level-progress {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 2px;
+  }
+  .level-display .level-progress .bar-track {
+    width: 80px; height: 4px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .level-display .level-progress .bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #FFD500, #FF5800);
+    border-radius: 2px;
+    transition: width 0.6s ease;
+  }
+  .level-display .level-progress .pts {
+    font-size: 0.7rem;
+    color: rgba(255,255,255,0.35);
+  }
+
+  /* ===== Stats Row ===== */
+  .stats-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .stat-card {
+    flex: 1;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 12px;
+    padding: 8px 10px;
+    text-align: center;
+  }
+  .stat-card .num {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #fff;
+  }
+  .stat-card .stat-label {
+    font-size: 0.7rem;
+    color: rgba(255,255,255,0.4);
+    margin-top: 2px;
+  }
+  .stat-card.streak .num { color: #FF5800; }
+  .stat-card.done .num { color: #009E60; }
+  .stat-card.bonus .num { color: #FFD500; }
+
+  /* ===== Progress Bar (today) ===== */
+  .today-progress {
+    margin-bottom: 16px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 12px;
+    padding: 12px 16px;
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+  .today-progress .label-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 6px;
+  }
+  .today-progress .bar-track {
+    height: 8px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .today-progress .bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    background: linear-gradient(90deg, #009E60, #0051BA, #C41E3A);
+    transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    width: 0%;
+    position: relative;
+  }
+  .today-progress .bar-fill::after {
+    content: '';
+    position: absolute;
+    right: 0; top: 0; bottom: 0;
+    width: 20px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3));
+    border-radius: 4px;
+  }
+  .today-progress .all-done-text {
+    text-align: center;
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-top: 6px;
+    color: #FFD500;
+    display: none;
+  }
+  .today-progress .all-done-text.show { display: block; animation: fadeSlideIn 0.5s ease-out; }
+  @keyframes fadeSlideIn {
+    0% { opacity: 0; transform: translateY(-8px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+
+  /* -- Placeholder (empty) state -- */
+  .task-card.placeholder {
+    border-style: dashed;
+    border-color: rgba(255,255,255,0.08);
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  .task-card.placeholder:hover {
+    border-color: rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.06);
+  }
+  .task-card.placeholder .task-body { cursor: pointer; justify-content: center; }
+  .task-card.placeholder .placeholder-text {
+    color: rgba(255,255,255,0.2);
+    font-size: 0.95rem;
+    font-weight: 400;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .task-card.placeholder .placeholder-text .plus { font-size: 1.2rem; font-weight: 300; }
+
+  /* -- Task Number Badge -- */
+  .task-card .task-number {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: rgba(255,255,255,0.2);
+    flex-shrink: 0;
+    transition: all 0.3s ease;
+  }
+  .task-card.completed .task-number {
+    background: #009E60;
+    border-color: #009E60;
+    color: #fff;
+  }
+  .task-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+
+  .task-card {
+    display: flex;
+    align-items: stretch;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    position: relative;
+    min-height: 56px;
+    touch-action: manipulation;
+  }
+  .task-card:active:not(.completed) { transform: scale(0.98); }
+
+  .task-card .color-stripe {
+    width: 5px;
+    flex-shrink: 0;
+    transition: background 0.4s ease;
+  }
+
+  .task-card .task-body {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 12px 12px 8px;
+    cursor: pointer;
+  }
+
+  .task-card .check-btn {
+    width: 32px; height: 32px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 0;
+    background: transparent;
+    position: relative;
+  }
+  .task-card .check-btn svg {
+    width: 16px; height: 16px;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  .task-card .check-btn svg polyline {
+    stroke: #fff;
+    stroke-width: 2.5;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .task-card .task-text {
+    font-size: 1rem;
+    font-weight: 500;
+    color: #eee;
+    flex: 1;
+    line-height: 1.4;
+    transition: color 0.3s ease;
+    word-break: break-word;
+  }
+  .task-card .task-points {
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.3);
+    white-space: nowrap;
+    font-weight: 500;
+  }
+
+  .task-card .delete-btn {
+    width: 36px; height: 36px;
+    flex-shrink: 0;
+    background: transparent;
+    border: none;
+    color: rgba(255,255,255,0.15);
+    font-size: 1.1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: all 0.3s ease;
+    border-radius: 8px;
+    align-self: center;
+    margin-right: 4px;
+  }
+  .task-card:hover .delete-btn { opacity: 1; }
+  .task-card .delete-btn:hover { color: #C41E3A; background: rgba(196,30,58,0.1); }
+
+  /* -- Completed State -- */
+  .task-card.completed {
+    background: rgba(255,255,255,0.02);
+    border-color: rgba(0,158,96,0.2);
+  }
+  .task-card.completed .color-stripe { background: #009E60 !important; }
+  .task-card.completed .check-btn {
+    background: #009E60;
+    border-color: #009E60;
+  }
+  .task-card.completed .check-btn svg { opacity: 1; }
+  .task-card.completed .task-text {
+    color: rgba(255,255,255,0.35);
+    text-decoration: line-through;
+  }
+  .task-card.completed .task-points { color: rgba(0,158,96,0.5); }
+
+  /* -- Completion Animation -- */
+  .task-card .completion-flash {
+    position: absolute;
+    inset: 0;
+    border-radius: 14px;
+    pointer-events: none;
+    opacity: 0;
+  }
+  .task-card .completion-flash.animate {
+    animation: flashGreen 0.6s ease-out;
+  }
+  @keyframes flashGreen {
+    0% { opacity: 0; box-shadow: inset 0 0 0 0 rgba(0,158,96,0.3); }
+    50% { opacity: 1; box-shadow: inset 0 0 30px 0 rgba(0,158,96,0.15); }
+    100% { opacity: 0; box-shadow: inset 0 0 0 0 rgba(0,158,96,0); }
+  }
+
+  /* -- Floating Points -- */
+  .float-points {
+    position: fixed;
+    pointer-events: none;
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #FFD500;
+    z-index: 100;
+    text-shadow: 0 0 20px rgba(255,213,0,0.5);
+    animation: floatUp 1s ease-out forwards;
+  }
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translateY(0) scale(1); }
+    60% { opacity: 1; }
+    100% { opacity: 0; transform: translateY(-80px) scale(1.2); }
+  }
+
+  /* ===== Add Task ===== */
+  .add-task-area {
+    margin-bottom: 16px;
+  }
+  .add-task-btn {
+    width: 100%;
+    padding: 14px;
+    background: rgba(255,255,255,0.04);
+    border: 2px dashed rgba(255,255,255,0.1);
+    border-radius: 14px;
+    color: rgba(255,255,255,0.3);
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-weight: 500;
+  }
+  .add-task-btn:hover { border-color: rgba(255,255,255,0.2); color: rgba(255,255,255,0.5); background: rgba(255,255,255,0.06); }
+
+  .add-task-form {
+    display: none;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 14px;
+    padding: 12px;
+    gap: 8px;
+  }
+  .add-task-form.show { display: flex; flex-direction: column; }
+  .add-task-form .row {
+    display: flex;
+    gap: 8px;
+  }
+  .add-task-form input {
+    flex: 1;
+    padding: 12px 14px;
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    background: rgba(255,255,255,0.06);
+    color: #fff;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.3s ease;
+  }
+  .add-task-form input::placeholder { color: rgba(255,255,255,0.25); }
+  .add-task-form input:focus { border-color: rgba(0,158,96,0.4); }
+  .add-task-form .color-picker {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+  }
+  .add-task-form .color-picker button {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+  }
+  .add-task-form .color-picker button:hover { transform: scale(1.15); }
+  .add-task-form .color-picker button.active { border-color: #fff; transform: scale(1.15); box-shadow: 0 0 10px rgba(255,255,255,0.2); }
+  .add-task-form .actions {
+    display: flex;
+    gap: 8px;
+  }
+  .add-task-form .actions button {
+    flex: 1;
+    padding: 10px;
+    border-radius: 10px;
+    border: none;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .add-task-form .actions .confirm-btn {
+    background: linear-gradient(135deg, #009E60, #0051BA);
+    color: #fff;
+  }
+  .add-task-form .actions .confirm-btn:hover { opacity: 0.85; transform: translateY(-1px); }
+  .add-task-form .actions .cancel-btn {
+    background: rgba(255,255,255,0.06);
+    color: rgba(255,255,255,0.5);
+  }
+  .add-task-form .actions .cancel-btn:hover { background: rgba(255,255,255,0.1); }
+
+  /* ===== Footer ===== */
+  .footer {
+    text-align: center;
+    padding: 16px 0 8px;
+    border-top: 1px solid rgba(255,255,255,0.05);
+    margin-top: 8px;
+  }
+  .footer .reset-btn {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.06);
+    color: rgba(255,255,255,0.3);
+    padding: 8px 20px;
+    border-radius: 10px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: 500;
+  }
+  .footer .reset-btn:hover { background: rgba(196,30,58,0.1); border-color: rgba(196,30,58,0.3); color: #C41E3A; }
+  .footer .made-with {
+    font-size: 0.7rem;
+    color: rgba(255,255,255,0.15);
+    margin-top: 10px;
+  }
+
+  /* ===== Confetti ===== */
+  .confetti-piece {
+    position: fixed;
+    width: 8px; height: 8px;
+    z-index: 200;
+    pointer-events: none;
+    animation: confettiFall 1.5s ease-out forwards;
+  }
+  @keyframes confettiFall {
+    0% { opacity: 1; transform: translateY(0) rotate(0deg) scale(1); }
+    100% { opacity: 0; transform: translateY(300px) rotate(720deg) scale(0); }
+  }
+
+  /* ===== Level Up Modal ===== */
+  .level-up-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 300;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    animation: fadeIn 0.3s ease;
+    backdrop-filter: blur(4px);
+  }
+  .level-up-overlay.show { display: flex; }
+  @keyframes fadeIn { 0% { opacity: 0; } 100% { opacity: 1; } }
+  .level-up-modal {
+    background: linear-gradient(145deg, #1a1a2e, #16213e);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 24px;
+    padding: 32px 28px 24px;
+    text-align: center;
+    max-width: 320px;
+    width: 90%;
+    animation: modalIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes modalIn { 0% { opacity: 0; transform: scale(0.8) translateY(20px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
+  .level-up-modal .emoji { font-size: 3rem; margin-bottom: 8px; }
+  .level-up-modal h2 { font-size: 1.3rem; color: #FFD500; margin-bottom: 4px; }
+  .level-up-modal p { font-size: 0.9rem; color: rgba(255,255,255,0.5); margin-bottom: 16px; }
+  .level-up-modal .old-level { color: rgba(255,255,255,0.3); text-decoration: line-through; font-size: 0.9rem; }
+  .level-up-modal .new-level { color: #FFD500; font-size: 1.5rem; font-weight: 700; display: block; margin: 8px 0; }
+  .level-up-modal .got-it-btn {
+    background: linear-gradient(135deg, #FFD500, #FF5800);
+    border: none;
+    color: #000;
+    padding: 12px 36px;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .level-up-modal .got-it-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(255,213,0,0.3); }
+
+  /* ===== Touch hint ===== */
+  .hint {
+    text-align: center;
+    font-size: 0.7rem;
+    color: rgba(255,255,255,0.15);
+    margin-top: 8px;
+  }
+  .hint span { display: inline-flex; align-items: center; gap: 4px; }
+
+  /* ===== Responsive ===== */
+  @media (max-width: 400px) {
+    .app { padding: 12px 12px 32px; }
+    .header h1 { font-size: 1.5rem; }
+    .cube-logo { width: 44px; height: 44px; }
+    .cube-face { width: 44px; height: 44px; padding: 3px; gap: 2px; }
+    .cube-face-front  { transform: translateZ(22px); }
+    .cube-face-back   { transform: rotateY(180deg) translateZ(22px); }
+    .cube-face-right  { transform: rotateY(90deg) translateZ(22px); }
+    .cube-face-left   { transform: rotateY(-90deg) translateZ(22px); }
+    .cube-face-top    { transform: rotateX(90deg) translateZ(22px); }
+    .cube-face-bottom { transform: rotateX(-90deg) translateZ(22px); }
+    .points-bar { padding: 8px 14px; }
+    .task-card .task-text { font-size: 0.9rem; }
+    .stats-row { gap: 6px; }
+    .stat-card { padding: 6px 8px; }
+    .stat-card .num { font-size: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+
+  <!-- ========== HEADER ========== -->
+  <div class="header">
+    <div class="cube-logo" id="cubeLogo" title="点击转一下">
+      <div class="cube-logo-inner" id="cubeInner">
+        <div class="cube-face cube-face-front">
+          <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+          <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+          <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+        </div>
+        <div class="cube-face cube-face-back">
+          <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+          <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+          <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+        </div>
+        <div class="cube-face cube-face-right">
+          <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+          <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+          <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+        </div>
+        <div class="cube-face cube-face-left">
+          <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+          <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+          <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+        </div>
+        <div class="cube-face cube-face-top">
+          <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+          <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+          <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+        </div>
+        <div class="cube-face cube-face-bottom">
+          <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+          <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+          <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+        </div>
+      </div>
+    </div>
+    <h1>尹郡珩今日小任务</h1>
+    <div class="date-display" id="dateDisplay"></div>
+  </div>
+
+  <!-- ========== POINTS BAR ========== -->
+  <div class="points-bar">
+    <div class="points-display">
+      <span class="star">⭐</span>
+      <span class="score" id="scoreDisplay">0</span>
+    </div>
+    <div class="level-display">
+      <div class="level-name" id="levelName">魔方小白</div>
+      <div class="level-progress">
+        <div class="bar-track"><div class="bar-fill" id="levelBar" style="width:0%"></div></div>
+        <span class="pts" id="levelPts">0</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== STATS ========== -->
+  <div class="stats-row">
+    <div class="stat-card streak">
+      <div class="num" id="streakNum">0</div>
+      <div class="stat-label">🔥 连续天数</div>
+    </div>
+    <div class="stat-card done">
+      <div class="num" id="doneNum">0/5</div>
+      <div class="stat-label">✅ 今日完成</div>
+    </div>
+    <div class="stat-card bonus">
+      <div class="num" id="bonusNum">0</div>
+      <div class="stat-label">🎯 全满贯次数</div>
+    </div>
+  </div>
+
+  <!-- ========== PROGRESS ========== -->
+  <div class="today-progress">
+    <div class="label-row">
+      <span>🎯 今日进度</span>
+      <span id="progressLabel">0 / 5</span>
+    </div>
+    <div class="bar-track"><div class="bar-fill" id="todayBar" style="width:0%"></div></div>
+    <div class="all-done-text" id="allDoneText">
+      🎉 太棒了！今日任务全部完成！+20 奖励积分！
+    </div>
+  </div>
+
+  <!-- ========== TASK LIST ========== -->
+  <div class="task-list" id="taskList"></div>
+
+  <!-- ========== ADD TASK ========== -->
+  <div class="add-task-area">
+    <button class="add-task-btn" id="addTaskBtn">＋ 添加额外任务</button>
+    <div class="add-task-form" id="addTaskForm">
+      <div class="row">
+        <input type="text" id="taskInput" placeholder="输入任务内容..." maxlength="50" autocomplete="off">
+      </div>
+      <div class="row">
+        <div class="color-picker" id="colorPicker"></div>
+      </div>
+      <div class="actions">
+        <button class="confirm-btn" id="confirmAdd">添加</button>
+        <button class="cancel-btn" id="cancelAdd">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== HINT ========== -->
+  <div class="hint"><span>💡 点空白卡片写下任务 | 完成点左侧圆圈 ✅</span></div>
+
+  <!-- ========== FOOTER ========== -->
+  <div class="footer">
+    <button class="reset-btn" id="resetBtn">🔄 重置今日任务</button>
+    <div class="made-with">🌟 今天也要加油哦 💪</div>
+  </div>
+</div>
+
+<!-- ========== LEVEL UP MODAL ========== -->
+<div class="level-up-overlay" id="levelUpOverlay">
+  <div class="level-up-modal">
+    <div class="emoji">🎉</div>
+    <h2>升级了！</h2>
+    <p>恭喜达到新等级</p>
+    <span class="old-level" id="oldLevelLabel"></span>
+    <span class="new-level" id="newLevelLabel"></span>
+    <button class="got-it-btn" id="gotItBtn">太棒了！</button>
+  </div>
+</div>
+
+<script>
+// ============================================================
+//  Config
+// ============================================================
+const CUBE_COLORS = [
+  { key: 'green',  hex: '#009E60', label: '绿' },
+  { key: 'blue',   hex: '#0051BA', label: '蓝' },
+  { key: 'red',    hex: '#C41E3A', label: '红' },
+  { key: 'yellow', hex: '#FFD500', label: '黄' },
+  { key: 'orange', hex: '#FF5800', label: '橙' },
+  { key: 'white',  hex: '#FFFFFF', label: '白' },
+];
+
+const LEVELS = [
+  { name: '魔方小白',   min: 0    },
+  { name: '魔方新手',   min: 60   },
+  { name: '魔方学徒',   min: 160  },
+  { name: '魔方达人',   min: 320  },
+  { name: '魔方高手',   min: 540  },
+  { name: '魔方大师',   min: 840  },
+  { name: '魔方传奇',   min: 1240 },
+  { name: '魔方之神',   min: 1800 },
+];
+
+const POINTS_PER_TASK = 10;
+const BONUS_ALL_DONE  = 20;
+
+const STORAGE_KEY_TASKS        = 'cubeTodo_tasks';
+const STORAGE_KEY_COMPLETIONS  = 'cubeTodo_completions';
+const STORAGE_KEY_POINTS       = 'cubeTodo_points';
+const STORAGE_KEY_STREAK       = 'cubeTodo_streak';
+const STORAGE_KEY_ALL_DONE_CNT = 'cubeTodo_allDoneCount';
+const STORAGE_KEY_LAST_DATE    = 'cubeTodo_lastDate';
+const STORAGE_KEY_LEVEL        = 'cubeTodo_levelNotified';
+
+// ============================================================
+//  State
+// ============================================================
+let state = {
+  tasks: [],          // [{id, text, colorKey}]
+  completions: {},    // "YYYY-MM-DD" -> { [taskId]: true }
+  points: 0,
+  streak: 0,
+  allDoneCount: 0,
+  lastActiveDate: '', // YYYY-MM-DD
+};
+
+// ============================================================
+//  Utils
+// ============================================================
+function todayStr() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+
+function formatDate(d) {
+  const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+  return d.getFullYear() + '年' + (d.getMonth()+1) + '月' + d.getDate() + '日 周' + weekdays[d.getDay()];
+}
+
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+
+function getLevel(points) {
+  let lvl = LEVELS[0];
+  for (const l of LEVELS) { if (points >= l.min) lvl = l; }
+  return lvl;
+}
+
+function getNextLevel(points) {
+  for (let i = 0; i < LEVELS.length - 1; i++) {
+    if (points >= LEVELS[i].min && points < LEVELS[i+1].min) return LEVELS[i+1];
+  }
+  return null;
+}
+
+function levelProgress(points) {
+  const current = getLevel(points);
+  const next = getNextLevel(points);
+  if (!next) return 100;
+  return ((points - current.min) / (next.min - current.min)) * 100;
+}
+
+// ============================================================
+//  Storage
+// ============================================================
+function loadState() {
+  try {
+    const tasksJson = localStorage.getItem(STORAGE_KEY_TASKS);
+    if (tasksJson) state.tasks = JSON.parse(tasksJson);
+
+    const compJson = localStorage.getItem(STORAGE_KEY_COMPLETIONS);
+    if (compJson) state.completions = JSON.parse(compJson);
+
+    const pts = localStorage.getItem(STORAGE_KEY_POINTS);
+    if (pts !== null) state.points = parseInt(pts, 10) || 0;
+
+    const str = localStorage.getItem(STORAGE_KEY_STREAK);
+    if (str !== null) state.streak = parseInt(str, 10) || 0;
+
+    const ac = localStorage.getItem(STORAGE_KEY_ALL_DONE_CNT);
+    if (ac !== null) state.allDoneCount = parseInt(ac, 10) || 0;
+
+    const ld = localStorage.getItem(STORAGE_KEY_LAST_DATE);
+    if (ld) state.lastActiveDate = ld;
+  } catch (e) { /* ignore */ }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY_TASKS, JSON.stringify(state.tasks));
+    localStorage.setItem(STORAGE_KEY_COMPLETIONS, JSON.stringify(state.completions));
+    localStorage.setItem(STORAGE_KEY_POINTS, String(state.points));
+    localStorage.setItem(STORAGE_KEY_STREAK, String(state.streak));
+    localStorage.setItem(STORAGE_KEY_ALL_DONE_CNT, String(state.allDoneCount));
+    localStorage.setItem(STORAGE_KEY_LAST_DATE, state.lastActiveDate);
+  } catch (e) { /* ignore */ }
+}
+
+// ============================================================
+//  Completions for Today
+// ============================================================
+function todayCompletions() {
+  const t = todayStr();
+  if (!state.completions[t]) state.completions[t] = {};
+  return state.completions[t];
+}
+
+function isTaskDone(taskId) {
+  return !!todayCompletions()[taskId];
+}
+
+function getDoneCount() {
+  let count = 0;
+  state.tasks.forEach(t => {
+    if (t.text && todayCompletions()[t.id]) count++;
+  });
+  return count;
+}
+
+function getNonEmptyCount() {
+  return state.tasks.filter(t => t.text).length;
+}
+
+function allDoneToday() {
+  return getNonEmptyCount() > 0 && getDoneCount() >= getNonEmptyCount();
+}
+
+// ============================================================
+//  Daily Reset Check
+// ============================================================
+function checkDailyReset() {
+  const t = todayStr();
+  if (state.lastActiveDate !== t && state.lastActiveDate !== '') {
+    // Check if yesterday was done
+    const yesterday = yesterdayStr(state.lastActiveDate);
+    const yComps = state.completions[yesterday] || {};
+    // Count yesterday's non-empty tasks that were completed
+    const yTaskCount = state.tasks.filter(t => t.text).length;
+    let yDoneCount = 0;
+    state.tasks.forEach(t => {
+      if (t.text && yComps[t.id]) yDoneCount++;
+    });
+
+    // If yesterday wasn't a full clear, reset streak
+    if (yTaskCount > 0 && yDoneCount < yTaskCount) {
+      state.streak = 0;
+    }
+  }
+  state.lastActiveDate = t;
+}
+
+function yesterdayStr(fromDate) {
+  const d = new Date(fromDate);
+  d.setDate(d.getDate() - 1);
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+
+// ============================================================
+//  Default Tasks
+// ============================================================
+function getDefaultTasks() {
+  // 5 empty slots, each with a different cube color
+  const slots = [];
+  for (let i = 0; i < 5; i++) {
+    slots.push({ id: uid(), text: '', colorKey: CUBE_COLORS[i % CUBE_COLORS.length].key });
+  }
+  return slots;
+}
+
+function initDefaultTasks() {
+  if (state.tasks.length === 0) {
+    state.tasks = getDefaultTasks();
+    saveState();
+  }
+}
+
+// ============================================================
+//  Render
+// ============================================================
+function render() {
+  renderDate();
+  renderPoints();
+  renderStats();
+  renderProgress();
+  renderTasks();
+  renderLevelUpCheck();
+}
+
+function renderDate() {
+  document.getElementById('dateDisplay').textContent = formatDate(new Date());
+}
+
+function renderPoints() {
+  const scoreEl = document.getElementById('scoreDisplay');
+  scoreEl.textContent = state.points;
+
+  const level = getLevel(state.points);
+  document.getElementById('levelName').textContent = level.name;
+
+  const next = getNextLevel(state.points);
+  const barFill = document.getElementById('levelBar');
+  const ptsLabel = document.getElementById('levelPts');
+  if (next) {
+    const pct = levelProgress(state.points);
+    barFill.style.width = Math.min(pct, 100) + '%';
+    ptsLabel.textContent = state.points + ' / ' + next.min;
+  } else {
+    barFill.style.width = '100%';
+    ptsLabel.textContent = 'MAX';
+  }
+}
+
+function renderStats() {
+  document.getElementById('streakNum').textContent = state.streak;
+  const done = getDoneCount();
+  const total = getNonEmptyCount();
+  document.getElementById('doneNum').textContent = done + '/' + total;
+  document.getElementById('bonusNum').textContent = state.allDoneCount;
+}
+
+function renderProgress() {
+  const done = getDoneCount();
+  const total = getNonEmptyCount();
+  const pct = total > 0 ? (done / total) * 100 : 0;
+  document.getElementById('todayBar').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = done + ' / ' + total;
+
+  const allDoneEl = document.getElementById('allDoneText');
+  if (allDoneToday() && total > 0) {
+    allDoneEl.classList.add('show');
+  } else {
+    allDoneEl.classList.remove('show');
+  }
+}
+
+function renderTasks() {
+  const container = document.getElementById('taskList');
+  container.innerHTML = '';
+  state.tasks.forEach((task, index) => {
+    const color = CUBE_COLORS.find(c => c.key === task.colorKey) || CUBE_COLORS[0];
+    const done = task.text ? isTaskDone(task.id) : false;
+    const isEmpty = !task.text;
+
+    const card = document.createElement('div');
+    card.className = 'task-card' + (done ? ' completed' : '') + (isEmpty ? ' placeholder' : '');
+    card.dataset.id = task.id;
+    card.style.animationDelay = (index * 0.05) + 's';
+
+    if (isEmpty) {
+      // Placeholder card — click to fill
+      card.innerHTML = `
+        <div class="color-stripe" style="background:${color.hex}; opacity:0.2"></div>
+        <div class="task-body">
+          <span class="task-number">${index + 1}</span>
+          <span class="placeholder-text"><span class="plus">＋</span> 写下第 ${index + 1} 项任务...</span>
+        </div>
+      `;
+      card.querySelector('.task-body').addEventListener('click', () => fillTask(task.id, index));
+    } else {
+      // Normal task card
+      card.innerHTML = `
+        <div class="color-stripe" style="background:${color.hex}"></div>
+        <div class="task-body">
+          <div class="task-number">${index + 1}</div>
+          <div class="check-btn">
+            <svg viewBox="0 0 24 24"><polyline points="20,6 9,17 4,12"/></svg>
+          </div>
+          <span class="task-text">${escapeHtml(task.text)}</span>
+          <span class="task-points">+${POINTS_PER_TASK}</span>
+        </div>
+        <button class="delete-btn" title="清空任务">✕</button>
+        <div class="completion-flash"></div>
+      `;
+      card.querySelector('.check-btn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleTask(task.id, card);
+      });
+      card.querySelector('.task-body').addEventListener('click', (e) => {
+        if (!e.target.closest('.check-btn') && !e.target.closest('.delete-btn')) {
+          toggleTask(task.id, card);
+        }
+      });
+      card.querySelector('.delete-btn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        deleteTask(task.id);
+      });
+    }
+
+    container.appendChild(card);
+  });
+}
+
+function escapeHtml(text) {
+  const d = document.createElement('div');
+  d.textContent = text;
+  return d.innerHTML;
+}
+
+// ============================================================
+//  Toggle Task
+// ============================================================
+function toggleTask(taskId, cardEl) {
+  if (isTaskDone(taskId)) return; // Already done today
+
+  const comps = todayCompletions();
+  comps[taskId] = true;
+
+  // Award points
+  state.points += POINTS_PER_TASK;
+
+  // Flash & check animation
+  const flash = cardEl.querySelector('.completion-flash');
+  flash.classList.remove('animate');
+  void flash.offsetWidth;
+  flash.classList.add('animate');
+
+  cardEl.classList.add('completed');
+  cardEl.querySelector('.check-btn svg').style.opacity = '1';
+
+  // Float points
+  showFloatPoints(POINTS_PER_TASK, cardEl);
+
+  // Score pop
+  const scoreEl = document.getElementById('scoreDisplay');
+  scoreEl.classList.remove('animate');
+  void scoreEl.offsetWidth;
+  scoreEl.classList.add('animate');
+  scoreEl.textContent = state.points;
+
+  // Check all done
+  if (allDoneToday()) {
+    state.points += BONUS_ALL_DONE;
+    state.allDoneCount++;
+    state.streak++;
+
+    showFloatPoints(BONUS_ALL_DONE, document.querySelector('.today-progress'), '🎉 +');
+
+    // Score pop again
+    setTimeout(() => {
+      scoreEl.classList.remove('animate');
+      void scoreEl.offsetWidth;
+      scoreEl.classList.add('animate');
+      scoreEl.textContent = state.points;
+    }, 300);
+
+    spawnConfetti();
+  }
+
+  // Check level up (compare level before this action vs now)
+  const pointsBeforeThis = state.points - POINTS_PER_TASK;
+  const oldLevel = getLevel(pointsBeforeThis);
+  const newLevel = getLevel(state.points);
+
+  saveState();
+  renderStats();
+  renderProgress();
+  renderPoints();
+
+  if (newLevel.name !== oldLevel.name) {
+    setTimeout(() => showLevelUp(oldLevel, newLevel), 600);
+  }
+
+  // Save after all updates
+  saveState();
+}
+
+// ============================================================
+//  Float Points
+// ============================================================
+function showFloatPoints(pts, refEl, prefix) {
+  const rect = refEl.getBoundingClientRect();
+  const el = document.createElement('div');
+  el.className = 'float-points';
+  el.textContent = (prefix || '+') + pts;
+  el.style.left = (rect.left + rect.width / 2 - 30) + 'px';
+  el.style.top = (rect.top - 10) + 'px';
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1000);
+}
+
+// ============================================================
+//  Fill Task (placeholder → real task)
+// ============================================================
+function fillTask(taskId, index) {
+  const text = prompt(`写下第 ${index + 1} 项任务：`);
+  if (text && text.trim()) {
+    const task = state.tasks.find(t => t.id === taskId);
+    if (task) {
+      task.text = text.trim();
+      saveState();
+      render();
+    }
+  }
+}
+
+// ============================================================
+//  Delete Task
+// ============================================================
+function deleteTask(taskId) {
+  const idx = state.tasks.findIndex(t => t.id === taskId);
+  if (idx === -1) return;
+  const task = state.tasks[idx];
+
+  if (idx < 5) {
+    // Core slot — just clear the text
+    if (!task.text) return;
+    task.text = '';
+    const comps = todayCompletions();
+    delete comps[taskId];
+  } else {
+    // Extra slot — remove entirely
+    state.tasks.splice(idx, 1);
+    const comps = todayCompletions();
+    delete comps[taskId];
+  }
+  saveState();
+  render();
+}
+
+// ============================================================
+//  Add Task
+// ============================================================
+function setupAddTask() {
+  const btn = document.getElementById('addTaskBtn');
+  const form = document.getElementById('addTaskForm');
+  const input = document.getElementById('taskInput');
+  const colorPicker = document.getElementById('colorPicker');
+  const confirmBtn = document.getElementById('confirmAdd');
+  const cancelBtn = document.getElementById('cancelAdd');
+
+  // Build color picker
+  let selectedColor = CUBE_COLORS[0].key;
+  CUBE_COLORS.forEach(c => {
+    const b = document.createElement('button');
+    b.style.background = c.hex;
+    b.dataset.key = c.key;
+    if (c.key === selectedColor) b.classList.add('active');
+    b.addEventListener('click', () => {
+      colorPicker.querySelectorAll('button').forEach(bb => bb.classList.remove('active'));
+      b.classList.add('active');
+      selectedColor = c.key;
+    });
+    colorPicker.appendChild(b);
+  });
+
+  btn.addEventListener('click', () => {
+    if (state.tasks.length >= 10) {
+      btn.textContent = '⚠️ 最多 10 个任务';
+      setTimeout(() => { btn.textContent = '＋ 添加额外任务'; }, 2000);
+      return;
+    }
+    form.classList.add('show');
+    btn.style.display = 'none';
+    input.value = '';
+    input.focus();
+  });
+
+  function doAdd() {
+    const text = input.value.trim();
+    if (!text) { input.focus(); return; }
+    if (state.tasks.length >= 10) return;
+
+    state.tasks.push({ id: uid(), text, colorKey: selectedColor });
+    saveState();
+    render();
+
+    form.classList.remove('show');
+    btn.style.display = 'flex';
+    input.value = '';
+  }
+
+  confirmBtn.addEventListener('click', doAdd);
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') doAdd(); });
+  cancelBtn.addEventListener('click', () => {
+    form.classList.remove('show');
+    btn.style.display = 'flex';
+    input.value = '';
+  });
+}
+
+// ============================================================
+//  Level Up Modal
+// ============================================================
+let pendingLevelUp = null;
+
+function showLevelUp(oldLevel, newLevel) {
+  const overlay = document.getElementById('levelUpOverlay');
+  document.getElementById('oldLevelLabel').textContent = oldLevel.name;
+  document.getElementById('newLevelLabel').textContent = newLevel.name;
+  overlay.classList.add('show');
+  spawnConfetti();
+}
+
+document.getElementById('gotItBtn').addEventListener('click', () => {
+  document.getElementById('levelUpOverlay').classList.remove('show');
+});
+
+document.getElementById('levelUpOverlay').addEventListener('click', (e) => {
+  if (e.target === e.currentTarget) {
+    document.getElementById('levelUpOverlay').classList.remove('show');
+  }
+});
+
+function renderLevelUpCheck() {
+  // no-op; level up triggered on toggle
+}
+
+// ============================================================
+//  Confetti
+// ============================================================
+function spawnConfetti() {
+  const colors = ['#C41E3A','#0051BA','#009E60','#FFD500','#FF5800','#fff'];
+  for (let i = 0; i < 40; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    const color = colors[Math.floor(Math.random() * colors.length)];
+    el.style.background = color;
+    el.style.left = (Math.random() * 100) + 'vw';
+    el.style.top = '-10px';
+    el.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    el.style.width = (4 + Math.random() * 6) + 'px';
+    el.style.height = (4 + Math.random() * 6) + 'px';
+    el.style.animationDuration = (1 + Math.random() * 1) + 's';
+    el.style.animationDelay = (Math.random() * 0.5) + 's';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 2500);
+  }
+}
+
+// ============================================================
+//  Reset
+// ============================================================
+document.getElementById('resetBtn').addEventListener('click', () => {
+  if (state.tasks.length === 0) return;
+  if (!confirm('重置后今日所有任务进度将被清除，确定吗？')) return;
+  const t = todayStr();
+  state.completions[t] = {};
+  // Don't reset points/streak
+  saveState();
+  render();
+});
+
+// ============================================================
+//  Cube Logo Click
+// ============================================================
+document.getElementById('cubeLogo').addEventListener('click', () => {
+  const inner = document.getElementById('cubeInner');
+  inner.classList.remove('manual-spin');
+  void inner.offsetWidth;
+  inner.classList.add('manual-spin');
+  setTimeout(() => inner.classList.remove('manual-spin'), 1000);
+});
+
+// ============================================================
+//  Init
+// ============================================================
+loadState();
+initDefaultTasks();
+checkDailyReset();
+saveState();
+render();
+setupAddTask();
+</script>
+</body>
+</html>
